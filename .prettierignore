@@ -1,1 +1,8 @@
 pnpm-lock.yaml
+# Read-only in the DevContainer
+.devcontainer/
+.github/
+.claude/
+.vscode/
+CLAUDE.md
+AGENTS.md
