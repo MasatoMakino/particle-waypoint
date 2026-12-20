@@ -2,7 +2,7 @@ import { describe, test, expect, vi } from "vitest";
 import { ParticleWay } from "../src/index.js";
 import { BezierPath } from "./BezierPath.js";
 
-const spyWarn = vi.spyOn(console, "warn").mockImplementation((x) => x);
+vi.spyOn(console, "warn").mockImplementation((x) => x);
 
 describe("2D", () => {
   const points = [
@@ -115,13 +115,9 @@ describe("1Point", () => {
   const points = [[100, 100]];
   const way = new ParticleWay(points);
 
-  test("点が 1 つの経路は、どの t でもその点を返す : 中間", () => {
-    expect(way.getPoint(0.5)).toEqual(points[0]);
-  });
-  test("点が 1 つの経路は、どの t でもその点を返す : 始点", () => {
+  test("点が 1 つの経路は、どの t でもその点を返す", () => {
     expect(way.getPoint(0.0)).toEqual(points[0]);
-  });
-  test("点が 1 つの経路は、どの t でもその点を返す : 終点", () => {
+    expect(way.getPoint(0.5)).toEqual(points[0]);
     expect(way.getPoint(1.0)).toEqual(points[0]);
   });
 });

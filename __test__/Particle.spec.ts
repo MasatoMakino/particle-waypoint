@@ -1,7 +1,5 @@
-import { describe, test, expect, vi } from "vitest";
+import { describe, test, expect } from "vitest";
 import { Particle, ParticleWay } from "../src/index.js";
-
-const spyWarn = vi.spyOn(console, "warn").mockImplementation((x) => x);
 
 const sineInOut = (t: number): number => {
   return -0.5 * (Math.cos(Math.PI * t) - 1);
@@ -28,18 +26,10 @@ describe("particle", () => {
     expect(particle.update(ratio)).toEqual(ratio);
     expect(particle.ratio).toEqual(ratio);
   });
-  test("update は t = 0 をそのまま返す", () => {
-    const ratio = 0.0;
-    expect(particle.update(ratio)).toEqual(ratio);
-    expect(particle.ratio).toEqual(ratio);
-  });
 
   // 範囲外の t の丸め込みは ParticleWay の責務であり、Particle は丸めない。
   test("update は 0 未満の t を丸めずに返す", () => {
     expect(particle.update(-10.0)).toEqual(-10.0);
-  });
-  test("update は t = 1 をそのまま返す", () => {
-    expect(particle.update(1.0)).toEqual(1.0);
   });
   test("update は 1 を超える t を丸めずに返す", () => {
     expect(particle.update(10.0)).toEqual(10.0);

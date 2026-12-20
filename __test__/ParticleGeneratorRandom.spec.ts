@@ -4,7 +4,7 @@ import { getTestGenerators } from "./ParticleGenerator.common.js";
 
 describe("ParticleGenerator", () => {
   // Math.random を 0.5 に固定し、probability との大小で生成の有無を決める。
-  const spyMath = vi.spyOn(Math, "random").mockReturnValue(0.5);
+  vi.spyOn(Math, "random").mockReturnValue(0.5);
 
   test("generateAll は乱数が probability 以上のとき生成しない", () => {
     const { generator } = getTestGenerators();
