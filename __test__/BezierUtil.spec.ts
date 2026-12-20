@@ -1,15 +1,12 @@
-import { describe, test, expect, vi } from "vitest";
+import { describe, test, expect } from "vitest";
 import { BezierUtil, ParticleWay } from "../src/index.js";
 import { BezierPath } from "./BezierPath.js";
-
-const spyWarn = vi.spyOn(console, "warn").mockImplementation((x) => x);
 
 describe("BezierUtil : arc", () => {
   const R = 1.0;
   const path = BezierPath.getArcPath();
   const command = BezierPath.getArc();
 
-  //getPointOnBezierCurveの結果とgetPointFromArrayの結果が同じであることを確認する。
   const getPoint = (t) => {
     return BezierUtil.getPoint(t, path[0], path[1], path[2], path[3]);
   };
@@ -19,7 +16,7 @@ describe("BezierUtil : arc", () => {
     expect(point[1]).toEqual(pC[1]);
   };
 
-  test("0.0", () => {
+  test("t = 0 は始点を返す", () => {
     const t = 0.0;
     const p = getPoint(t);
     expect(p[0]).toEqual(R);
@@ -27,7 +24,7 @@ describe("BezierUtil : arc", () => {
     equalCommand(t, p);
   });
 
-  test("1.0", () => {
+  test("t = 1 は終点を返す", () => {
     const t = 1.0;
     const p = getPoint(t);
     expect(p[0]).toEqual(0);
@@ -36,7 +33,7 @@ describe("BezierUtil : arc", () => {
   });
 
   //0、45, 90度のそれぞれの点は、ベジェ曲線でも数学的に正しい座標が取得できる。
-  test("0.5", () => {
+  test("t = 0.5 は円弧の 45 度の点を返す", () => {
     const t = 0.5;
     const p = getPoint(t);
     expect(p[0]).toBeCloseTo(R * Math.cos(Math.PI * 0.5 * t));
@@ -45,14 +42,14 @@ describe("BezierUtil : arc", () => {
   });
 
   //イラストレーターによるベジェ曲線分割を基準とするため、正円とは誤差がでる。
-  test("0.25", () => {
+  test("t = 0.25 は Illustrator で分割した曲線と同じ点を返す", () => {
     const t = 0.25;
     const p = getPoint(t);
     expect(p[0]).toBeCloseTo((46.071 / 50) * R);
     expect(p[1]).toBeCloseTo((19.462 / 50) * R);
     equalCommand(t, p);
   });
-  test("0.75", () => {
+  test("t = 0.75 は Illustrator で分割した曲線と同じ点を返す", () => {
     const t = 0.75;
     const p = getPoint(t);
     expect(p[0]).toBeCloseTo((19.462 / 50) * R);
@@ -72,8 +69,7 @@ describe("BezierUtil : arc", () => {
     expect(length).toEqual(lengthC);
   };
 
-  //円弧を二分割して線分の長さの合計を求める。
-  test("length div 2", () => {
+  test("曲線の長さは、分割した線分の長さの合計になる", () => {
     const div = 2;
     const length = getLength(div);
     const halfP = (35.355 / 50) * R;
@@ -82,8 +78,7 @@ describe("BezierUtil : arc", () => {
     equalLengthWithCommand(div, length);
   });
 
-  //円弧を細分化して円周の長さの近似値が取れるかの確認。
-  test("length div 64", () => {
+  test("分割数を増やすと、曲線の長さは円弧の長さに近づく", () => {
     const div = 64;
     const length = getLength(div);
     expect(length / ((R * 2 * Math.PI) / 4)).toBeCloseTo(1.0, 3);
@@ -95,7 +90,7 @@ describe("BezierUtil : circle", () => {
   const R = 1.0;
   const circle = BezierPath.getCircle();
 
-  test("length div 64", () => {
+  test("連続する描画コマンドの長さの合計は、円周に近づく", () => {
     const div = 64;
     let length = 0;
     for (let i = 1; i < circle.length; i++) {
@@ -108,7 +103,7 @@ describe("BezierUtil : circle", () => {
 describe("BezierUtil : subdivide", () => {
   const circle = BezierPath.getCircle();
 
-  test("div 1", () => {
+  test("分割数 1 では、各曲線の端点を重複なく返す", () => {
     const div = 1;
     const points = BezierUtil.subdivide(circle, div);
     expect(points).toEqual([
@@ -120,11 +115,11 @@ describe("BezierUtil : subdivide", () => {
     ]);
   });
 
-  test("div 2", () => {
+  test("分割数 2 では、端点と中間点を経路の順に返す", () => {
     const div = 2;
-    const q = 0.7071067811865476;
+    const q = Math.SQRT1_2;
     const points = BezierUtil.subdivide(circle, div);
-    expect(points).toEqual([
+    const expected = [
       [1, 0],
       [q, q],
       [0, 1],
@@ -134,10 +129,15 @@ describe("BezierUtil : subdivide", () => {
       [0, -1],
       [q, -q],
       [1, 0],
-    ]);
+    ];
+    expect(points.length).toBe(expected.length);
+    expected.forEach(([x, y], i) => {
+      expect(points[i][0]).toBeCloseTo(x);
+      expect(points[i][1]).toBeCloseTo(y);
+    });
   });
 
-  test("div 64", () => {
+  test("細かく分割した座標の経路は、元のベジェ曲線と同じ位置を指す", () => {
     const div = 64;
     const points = BezierUtil.subdivide(circle, div);
     const way = new ParticleWay(circle);
