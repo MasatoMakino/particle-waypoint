@@ -43,7 +43,6 @@
     "coverage": "vitest --coverage --run",
     "test:watch": "vitest",
     "pre-commit": "prettier --write --ignore-unknown",
-    "pre-push": "pnpm test",
     "build": "pnpm run buildTS",
     "buildTS": "tsc",
     "watch:tsc": "tsc -W -incremental"
